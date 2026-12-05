@@ -62,31 +62,3 @@ def send_email(matches):
 
 
 check_matches()
-
-
-# Angela's solution:
-
-# today = dt.datetime.now()
-# today_yuple = (today.month, today.day)
-
-# birthday_dict ={(birthday_month, birthday_day): data_row}
-
-# Dictionary comprehension:
-# new_dict = {new_key:new_value for (index, datarow) in data.interrows()}
-
-# birthday_dict = {(data_row["month"], data_rows["day"]): datarow for (index, datarow) in data.interrows()}
-
-
-# dictionary comprehension = create dictionaries using an expression
-#                             can replace for loops and certian lambda functions
-
-# dictionary = {key: expression for (key, value) in iterable}
-# dictionary = {key: expression for (key, value) in iterable if contional}
-# dictionary = {key: (if/else) for (key, value) in iterable}
-# dictionary = {key: fuction(value) for (key, value) in iterable}
-
-# cities_in_F = {"New York": 32, "Boston": 75, "Los Angeles": 100, "Chicago": 50}
-# cities_in_C = {key: round((value-32)*(5/9)) for (key, value) in cities_in_F.items()}
-# test test
-
-        )
