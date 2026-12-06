@@ -48,15 +48,13 @@ def send_email(matches):
         name = row["name"].strip()
         email_birthday = row["email"].strip()
 
-        email_1 = os.environ.get(str(email_birthday))
-
         personalized_content = generate_text().replace("[NAME]", name)
 
         with smtplib.SMTP_SSL("smtp.gmail.com") as connection:
             connection.login(user=email_3, password=app_password)
             connection.sendmail(
                 from_addr=email_3,
-                to_addrs=email_1,
+                to_addrs=email_birthday,
                 msg=f"Subject:Congratulations!\n\n{personalized_content}",
             )
 
