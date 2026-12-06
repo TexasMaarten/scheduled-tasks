@@ -41,8 +41,8 @@ def send_email(matches):
 
     load_dotenv()
 
-    email_3 = os.environ.get("EMAIL_3")
-    app_password = os.environ.get("APP_PASSWORD")
+    email_3 = os.environ.get("MY_EMAIL")
+    app_password = os.environ.get("MY_PASSWORD")
 
     for index, row in matches.iterrows():
         name = row["name"].strip()
