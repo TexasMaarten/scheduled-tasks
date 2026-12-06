@@ -48,7 +48,7 @@ def send_email(matches):
         name = row["name"].strip()
         email_birthday = row["email"].strip()
 
-        email_1 = os.environ.get(email_birthday)
+        email_1 = os.environ.get(str(email_birthday))
 
         personalized_content = generate_text().replace("[NAME]", name)
 
