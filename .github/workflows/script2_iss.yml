@@ -1,1 +1,36 @@
+name: ISS Monitor
 
+on:
+  schedule:
+    # Runs every 5 minutes (GitHub's minimum allowed schedule interval)
+      - cron: '*/5 * * * *'
+
+  # This adds a "Run workflow" button so you can test manually
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run script
+        env:
+          # Your secrets are available as environment variables
+          # Add more secrets in Settings > Secrets > Actions
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          
+        run: python script2_iss.py
