@@ -35,5 +35,7 @@ jobs:
           # Add more secrets in Settings > Secrets > Actions
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
+          MY_LAT: ${{ secrets.MY_LAT }}
+          MY_LNG: ${{ secrets.MY_LNG }}  
           
         run: python script2_iss.py
