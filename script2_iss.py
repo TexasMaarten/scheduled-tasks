@@ -1,15 +1,13 @@
 import requests
 import os
 from dotenv import load_dotenv
-from datetime import datetime
-import smtplib
+from datetime import datetime, timezone
 import time
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-def my_coordinates():
 
-    # retrieve my_coordinates
+def my_coordinates():
 
     load_dotenv()
 
@@ -20,10 +18,6 @@ def my_coordinates():
 
 
 def is_iss_overhead():
-
-    # compare iss_coordinates to my_coordinates
-
-    # retrieve iss coordinates
 
     iss_response = requests.get(url="http://api.open-notify.org/iss-now.json")
     iss_response.raise_for_status()
@@ -49,6 +43,7 @@ def night_time():
     parameters = {
         "lat": my_latitude,
         "lng": my_longitude,
+        "formatted": 0,
     }
 
     response = requests.get(url="https://api.sunrise-sunset.org/v2", params=parameters)
@@ -62,7 +57,7 @@ def night_time():
     sunrise_hour = int(sunrise.split(":")[0])
     sunset_hour = int(sunset.split(":")[0])
 
-    time_now = datetime.now().strftime("%H:%M:%S")
+    time_now = datetime.now(timezone.utc)
 
     return sunrise_hour <= time_now.hour <= sunset_hour
 
@@ -74,61 +69,38 @@ def send_telegram_alert(message: str) -> None:
     token = os.environ.get("BOT_TOKEN")
     chat_id = os.environ.get("CHAT_ID")
 
-    url = f"https://telegram.org{token}/sendMessage"
+    base_url = "https://" + "api." + "telegram.org"
+    endpoint = f"/bot{token}/sendMessage"
+    url = base_url + endpoint
+
     payload = {"chat_id": chat_id, "text": message, "parse_mode": "Markdown"}
     response = requests.post(url, json=payload, timeout=10)
     response.raise_for_status()
     print("Telegram alert sent!")
 
 
-def send_email(subject: str, body: str) -> None:
+def is_sky_clear(max_cloud_cover: int = 30) -> bool:
 
-    load_dotenv()
+    my_latitude, my_longitude = my_coordinates()
 
-    email_1 = os.environ.get("EMAIL_1")
-    email_3 = os.environ.get("EMAIL_3")
-    app_password = os.environ.get("APP_PASSWORD")
+    parameters = {
+        "latitude": my_latitude,
+        "longitude": my_longitude,
+        "current": "cloud_cover",
+    }
 
-    with smtplib.SMTP_SSL("smtp.gmail.com") as connection:
-        connection.starttls()
-        connection.login(user=email_3, password=app_password)
-        connection.sendmail(
-            from_addr=email_3,
-            to_addrs=email_1,
-            msg=f"{subject}\n\n{body}",
-        )
+    url = "https://" + "api." + "open-meteo.com" + "/v1/forecast"
+    response = requests.get(url, params=parameters, timeout=10)
+    response.raise_for_status()
+    data = response.json()
+    cloud_cover = data["current"]["cloud_cover"]
 
-
-SECONDS_IN_1_MINUTE = 60  # 24 * 60 * 60
+    return cloud_cover <= max_cloud_cover
 
 
 def main() -> None:
-
-    print("Monitoring started. Press Ctrl+C to stop.")
-
-    while True:
-        time.sleep(SECONDS_IN_1_MINUTE)  # Wait 60 seconds before the next check
-
-        try:
-            if is_iss_overhead() and night_time():
-                send_email(
-                    Subject="ISS Visibility",
-                    body="The ISS is currently visible in your sky.",
-                )
-
-                send_telegram_alert(
-                    "*Alert:* The ISS is currently visible in your sky."
-                )
-
-                print(
-                    "email & telegram alert was sent as notifications for current visibility of the ISS in your sky."
-                )
-
-                # break  # Remove 'break' if you want it to keep monitoring after sending
-
-        except Exception as e:
-            print(f"Error during check: {e}")
-
+    if (is_sky_clear(max_cloud_cover=30) and night_time() and is_iss_overhead()):
+        send_telegram_alert("*Alert:* The ISS is currently visible in your sky.")
 
 if __name__ == "__main__":
     main()
