@@ -2,9 +2,12 @@ name: ISS Monitor
 
 on:
   schedule:
-    # Runs every 5 minutes (GitHub's minimum allowed schedule interval)
-      - cron: '*/5 * * * *'
+    # Autumn & Winter (Oct–Mar): Sunset ~15:30 UTC, Sunrise ~07:45 UTC
+    - cron: '*/5 16-23,0-7 * 10-12,1-3 *'
 
+    # Spring & Summer (Apr–Sep): Sunset ~19:00 UTC, Sunrise ~04:30 UTC
+    - cron: '*/5 19-23,0-4 * 4-9 *'  
+ 
   # This adds a "Run workflow" button so you can test manually
   workflow_dispatch:
 
