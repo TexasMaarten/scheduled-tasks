@@ -99,7 +99,7 @@ def is_sky_clear(max_cloud_cover: int = 30) -> bool:
 
 
 def main() -> None:
-    if (is_sky_clear(max_cloud_cover=30) and night_time() and is_iss_overhead()):
+    if (night_time() and is_sky_clear(max_cloud_cover=30) and is_iss_overhead()):
         send_telegram_alert("*Alert:* The ISS is currently visible in your sky.")
 
 if __name__ == "__main__":
